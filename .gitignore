@@ -1,0 +1,12 @@
+raw/
+raw_pages/
+output/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.env
+*.log
+*.pem
+*.key
+tmp_*
