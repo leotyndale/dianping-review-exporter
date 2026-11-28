@@ -265,7 +265,12 @@ def main() -> None:
     if export_ret.returncode != 0:
         raise SystemExit(f"导出脚本执行失败（退出码 {export_ret.returncode}）。")
 
-    print("\n全部归档完成！请在 output/ 目录查看 all_reviews.json、all_reviews.csv、markdown/ 与 SUMMARY.md。")
+    vis_cmd = [sys.executable, str(BASE_DIR / "visualize.py")]
+    vis_ret = subprocess.run(vis_cmd)
+    if vis_ret.returncode != 0:
+        raise SystemExit(f"可视化报告生成失败（退出码 {vis_ret.returncode}）。")
+
+    print("\n全部归档完成！请在 output/ 目录查看 all_reviews.json、all_reviews.csv、markdown/、SUMMARY.md 与 report.html。")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
 # dianping-review-exporter · 大众点评个人评价一键归档工具
 
+**中文** | [English](./README_EN.md)
+
 > **写了好几年的美食与探店点评，担心被折叠、下线或换平台丢失？**  
-> **一条命令、扫码即导**：自动拉起独立 Chrome、自动识别账号与页数、零乱码归档为 **Obsidian Markdown 知识库**、**Excel 表格（CSV）** 与 **结构化 JSON**。
+> **一条命令、扫码即导**：自动拉起独立 Chrome、自动识别账号与页数、零乱码归档为 **可视化离线报告（HTML）**、**Obsidian Markdown 知识库**、**Excel 表格（CSV）** 与 **结构化 JSON**。
 
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -9,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Purpose: Personal Archive](https://img.shields.io/badge/Purpose-Personal%20Data%20Archive-blue)](#合规声明与免责条款)
 
-**English Summary**: *A one-command, zero-dependency personal data portability & local archiving tool for backing up your own Dianping (大众点评) reviews. Run `python3 run.py`, scan the QR code once, and automatically export clean, un-obfuscated text into structured JSON, Excel-ready CSV, and Obsidian-ready Markdown.*
+![可视化归档报告预览（示例数据）](./assets/demo-report.png)
 
 ---
 
@@ -33,7 +35,7 @@ python3 run.py
 1. **自动启动独立 Chrome**（使用独立配置目录 `~/.chrome-dp-export`，不干扰你日常浏览器）并弹出大众点评扫码登录页；
 2. **你只需要用手机扫码登录一次**（下次运行会自动复用登录态，连码都不用再扫）；
 3. **自动识别你的会员 UID 与总页数**，以低频随机延迟（默认 1.2s～2.2s/页）逐页保存至 `raw_pages/`；
-4. **自动导出全部格式**到 `output/` 目录（含 `all_reviews.json`、`all_reviews.csv`、`markdown/` 与 `SUMMARY.md`）。
+4. **自动导出全部格式并生成可视化报告**到 `output/` 目录（含 `report.html`、`all_reviews.json`、`all_reviews.csv`、`markdown/` 与 `SUMMARY.md`）。
 
 <details>
 <summary>进阶用法：分步运行、断点续传或连接已有 Chrome 调试端口</summary>
@@ -42,9 +44,9 @@ python3 run.py
   ```bash
   python3 run.py --cdp-port 9222 --min-delay 1.5 --max-delay 2.8
   ```
-- **仅重新导出（不重新抓取）**：
+- **仅重新导出与生成可视化报告（不重新抓取）**：
   ```bash
-  python3 export.py
+  python3 export.py && python3 visualize.py
   ```
 - **单独调用底层抓取脚本**：
   ```bash
@@ -67,13 +69,17 @@ python3 run.py
 | **账号安全性** | 伪造签名或高频并发，易弹验证 | **不逆向协议、不绕过风控**，默认 1.2s～2.2s 随机间隔低速拉取 |
 | **依赖安装** | 需要 `pip` / `playwright` / 浏览器内核 | **真正零第三方依赖**（Python 标准库 + Node.js 22 原生 WebSocket） |
 | **断点容错** | 中途断网只能从头再来 | **逐页落盘断点续传**，断连自动重连并重试当前页 |
-| **导出格式** | 仅原始 JSON 或杂乱文本 | 一键生成 **Obsidian Markdown**、**Excel 直开 CSV**、**JSON** 与 **年度统计报告** |
+| **导出格式** | 仅原始 JSON 或杂乱文本 | 一键生成 **可视化 HTML 报告**、**Obsidian Markdown**、**Excel CSV** 与 **JSON** |
 
 ---
 
 ## 导出效果预览（示例占位数据）
 
-### 1. Obsidian Markdown（按年份自动分目录）
+### 1. 离线交互式可视化报告（`output/report.html`）
+
+单文件零外链，双击即可在本地浏览器查看年度探店趋势、评分分布、高频商户榜单，并支持按关键词 / 年份 / 星级离线全文检索（见顶部预览图）。
+
+### 2. Obsidian Markdown（按年份自动分目录）
 
 每条评价都会生成一篇带完整 YAML 属性的 `.md` 笔记，可直接拖入 **Obsidian / Logseq / Notion** 构建个人探店地图与消费复盘库：
 
@@ -106,7 +112,7 @@ tags:
 手冲风味干净，午后窗边采光很好，适合安静看书或工作。
 ```
 
-### 2. 自动生成的其他产物
+### 3. 自动生成的其他产物
 
 - `output/all_reviews.json`：包含导出时间、页数、时间跨度与完整点评数组的 JSON 归档。
 - `output/all_reviews.csv`：带 UTF-8 BOM 头，Windows / macOS **双击直接用 Excel 或 Numbers 打开不乱码**。
